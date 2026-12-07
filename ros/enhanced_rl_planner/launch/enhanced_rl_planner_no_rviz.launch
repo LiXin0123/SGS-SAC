@@ -1,0 +1,35 @@
+<?xml version="1.0"?>
+<launch>
+    <!-- SGS-SAC planner without octomap_server and RViz -->
+
+    <!-- Model file -->
+    <arg name="model_file" default="enhanced_checkpoint.pth"/>
+
+    <!-- Map parameters -->
+    <arg name="map_resolution" default="0.4"/>
+    <arg name="sensor_range" default="20.0"/>
+    <arg name="node_resolution" default="2.0"/>
+
+    <!-- Replanning parameters -->
+    <arg name="replanning_frequency" default="2.5"/>
+
+    <!-- Enhanced parameters -->
+    <arg name="spectral_update_interval" default="10"/>
+
+    <!-- Visualization -->
+    <arg name="publish_graph" default="true"/>
+    <arg name="publish_spectral" default="true"/>
+
+    <!-- Launch the enhanced RL planner node -->
+    <node pkg="enhanced_rl_planner" type="enhanced_rl_planner.py" name="enhanced_rl_planner" output="screen">
+        <param name="model_file" value="$(arg model_file)"/>
+        <param name="map_resolution" value="$(arg map_resolution)"/>
+        <param name="sensor_range" value="$(arg sensor_range)"/>
+        <param name="node_resolution" value="$(arg node_resolution)"/>
+        <param name="replanning_frequency" value="$(arg replanning_frequency)"/>
+        <param name="spectral_update_interval" value="$(arg spectral_update_interval)"/>
+        <param name="publish_graph" value="$(arg publish_graph)"/>
+        <param name="publish_spectral" value="$(arg publish_spectral)"/>
+    </node>
+
+</launch>

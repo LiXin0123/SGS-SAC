@@ -1,0 +1,27 @@
+cff-version: 1.2.0
+message: "If you use this code, please cite the paper below."
+title: "SGS-SAC: Skeleton-Guided Spectral Graph Reinforcement Learning for Autonomous Robot Exploration"
+license: MIT
+authors:
+  - family-names: Li
+    given-names: Xin
+  - family-names: Seow
+    given-names: Chee Kiat
+  - family-names: Pugeault
+    given-names: Nicolas
+  - family-names: Cao
+    given-names: Qi
+preferred-citation:
+  type: conference-paper
+  title: "Skeleton-Guided Spectral Graph Reinforcement Learning for Autonomous Robot Exploration in Multi-Scale Environments"
+  authors:
+    - family-names: Li
+      given-names: Xin
+    - family-names: Seow
+      given-names: Chee Kiat
+    - family-names: Pugeault
+      given-names: Nicolas
+    - family-names: Cao
+      given-names: Qi
+  collection-title: "IEEE/RSJ International Conference on Intelligent Robots and Systems (IROS)"
+  year: 2026

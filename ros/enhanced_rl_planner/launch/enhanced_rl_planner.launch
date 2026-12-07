@@ -1,0 +1,109 @@
+<?xml version="1.0"?>
+<launch>
+    <!-- SGS-SAC planner -->
+    <!-- This launch file starts the enhanced planner with 6D spectral features -->
+
+    <!-- Base arguments -->
+    <arg name="base_frame" default="sensor"/>
+    <arg name="sensor_range" default="20.0"/>
+    <arg name="map_resolution" default="0.4"/>
+    <arg name="node_resolution" default="2.0"/>
+
+    <!-- Model file (trained checkpoint with 6D features) -->
+    <arg name="model_file" default="enhanced_checkpoint.pth"/>
+
+    <!-- Map parameters -->
+    <arg name="map_free_value" default="0"/>
+    <arg name="map_occupied_value" default="100"/>
+    <arg name="map_unknown_value" default="-1"/>
+
+    <!-- Sensor parameters -->
+    <arg name="utility_range_factor" default="0.5"/>
+    <arg name="min_utility" default="3"/>
+    <arg name="frontier_downsample_factor" default="1"/>
+
+    <!-- Graph parameters -->
+    <arg name="frontier_cluster_range" default="10.0"/>
+    <arg name="next_waypoint_threshold" default="4.0"/>
+    <arg name="hard_update_threshold" default="10.0"/>
+
+    <!-- Replanning parameters -->
+    <arg name="waypoint_threshold" default="2.0"/>
+    <arg name="avoid_waypoint_oscillation" default="true"/>
+    <arg name="enable_save_mode" default="false"/>
+    <arg name="replanning_frequency" default="2.5"/>
+
+    <!-- Enhanced parameters -->
+    <arg name="spectral_update_interval" default="10"/>
+
+    <!-- Visualization -->
+    <arg name="publish_graph" default="true"/>
+    <arg name="publish_spectral" default="true"/>
+
+    <!-- Octomap server node (generates /projected_map) -->
+    <node pkg="octomap_server" type="octomap_server_node" name="octomap" output="screen">
+        <remap from="cloud_in" to="sensor_scan"/>
+        <param name="frame_id" value="map"/>
+        <param name="base_frame_id" value="$(arg base_frame)"/>
+        <param name="resolution" value="$(arg map_resolution)"/>
+
+        <!-- Height filtering: Match original ARiADNE-ROS-Planner settings -->
+        <param name="occupancy_min_z" type="double" value="0.0"/>
+        <param name="occupancy_max_z" type="double" value="1.2"/>
+
+        <!-- Sensor model parameters -->
+        <param name="sensor_model/max_range" value="$(arg sensor_range)" />
+        <param name="sensor_model/hit" value="1"/>
+        <param name="sensor_model/miss" value="0.45"/>
+        <param name="sensor_model/max" value="1"/>
+        <param name="sensor_model/min" value="0.2"/>
+
+        <!-- Optional: Filter spurious readings -->
+        <param name="filter_ground" value="false"/>
+        <param name="filter_speckles" value="true"/>
+    </node>
+
+    <!-- Launch the enhanced RL planner node -->
+    <node pkg="enhanced_rl_planner" type="enhanced_rl_planner.py" name="enhanced_rl_planner" output="screen" cwd="node">
+        <!-- Model file -->
+        <param name="model_file" value="$(arg model_file)"/>
+
+        <!-- Map parameters -->
+        <param name="map_resolution" value="$(arg map_resolution)"/>
+        <param name="map_free_value" value="$(arg map_free_value)"/>
+        <param name="map_occupied_value" value="$(arg map_occupied_value)"/>
+        <param name="map_unknown_value" value="$(arg map_unknown_value)"/>
+
+        <!-- Sensor parameters -->
+        <param name="sensor_range" value="$(arg sensor_range)"/>
+        <param name="utility_range_factor" value="$(arg utility_range_factor)"/>
+        <param name="min_utility" value="$(arg min_utility)"/>
+        <param name="frontier_downsample_factor" value="$(arg frontier_downsample_factor)"/>
+
+        <!-- Graph parameters -->
+        <param name="node_resolution" value="$(arg node_resolution)"/>
+        <param name="frontier_cluster_range" value="$(arg frontier_cluster_range)"/>
+        <param name="next_waypoint_threshold" value="$(arg next_waypoint_threshold)"/>
+        <param name="hard_update_threshold" value="$(arg hard_update_threshold)"/>
+
+        <!-- Replanning parameters -->
+        <param name="waypoint_threshold" value="$(arg waypoint_threshold)"/>
+        <param name="avoid_waypoint_oscillation" value="$(arg avoid_waypoint_oscillation)"/>
+        <param name="enable_save_mode" value="$(arg enable_save_mode)"/>
+        <param name="replanning_frequency" value="$(arg replanning_frequency)"/>
+
+        <!-- Enhanced parameters -->
+        <param name="spectral_update_interval" value="$(arg spectral_update_interval)"/>
+
+        <!-- Visualization -->
+        <param name="publish_graph" value="$(arg publish_graph)"/>
+        <param name="publish_spectral" value="$(arg publish_spectral)"/>
+    </node>
+
+    <!-- TF broadcaster -->
+    <node pkg="tf" type="static_transform_publisher" name="link_broadcaster" args="0 0 0 0 0 0 1 vehicle base_link 100" />
+
+    <!-- Launch RViz with custom configuration -->
+    <node launch-prefix="nice" pkg="rviz" type="rviz" name="rl_rviz" args="-d $(find enhanced_rl_planner)/rviz/rviz.rviz" respawn="true"/>
+
+</launch>

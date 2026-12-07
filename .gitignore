@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+.DS_Store
+._*
+/gifs/
+/train/
+/results/
+/model/*/checkpoint*.pth
+/ros/enhanced_rl_planner/scripts/model/*.pth
